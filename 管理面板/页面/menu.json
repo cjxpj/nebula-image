@@ -1,0 +1,7 @@
+{
+  "title": "图床",
+  "icon": "Picture",
+  "group": "设置",
+  "order": 16,
+  "page": "index.html"
+}
