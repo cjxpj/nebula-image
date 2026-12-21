@@ -9,9 +9,9 @@
 // 读取配置：返回 {prefix, domain}，文件缺失或损坏时使用默认配置。
 [函数]图床配置读
 文:
-有:$存在文件 private/图床/配置.json$
+有:$存在文件 database/图床/配置.json$
 如果:%有%==true
-    文:$读文件 private/图床/配置.json$
+    文:$读文件 database/图床/配置.json$
 如果尾
 净:$去除左右 %文%$
 如:$JSON判断 %净%$
@@ -64,5 +64,5 @@
     prefix::%前缀%
     domain::%域名%
 }
-$创建文件夹 private/图床$
-$写文件 private/图床/配置.json %果%$
+$创建文件夹 database/图床$
+$写文件 database/图床/配置.json %果%$
