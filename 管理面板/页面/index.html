@@ -22,11 +22,7 @@
         <label for="prefix">访问路径</label>
         <input id="prefix" type="text" placeholder="/img" autocomplete="off">
       </div>
-      <div class="nb-field config-field">
-        <label for="domain">外部域名（可选）</label>
-        <input id="domain" type="text" placeholder="https://img.example.com" autocomplete="off">
-      </div>
-      <button id="saveConfig" class="nb-btn nb-btn-primary config-save" type="button">保存访问地址</button>
+      <button id="saveConfig" class="nb-btn nb-btn-primary config-save" type="button">保存访问路径</button>
     </div>
     <div class="config-hint nb-hint" id="urlPreview"></div>
   </div>
@@ -73,7 +69,7 @@
   const MAX_SIZE = 64 * 1024 * 1024
   const EXT_RE = /\.(png|jpe?g|gif|webp|bmp|ico|avif)$/i
 
-  let config = { prefix: '/img', domain: '' }
+  let config = { prefix: '/img' }
   let items = []
   let total = 0
   let page = 1
@@ -105,23 +101,26 @@
     return config.prefix + '/' + encodeURIComponent(file)
   }
 
-  function publicUrl(file) {
-    const base = String(config.domain || location.origin).replace(/\/+$/, '')
-    return base + config.prefix + '/' + encodeURIComponent(file)
+  function pageOrigin() {
+    const ok = (v) => typeof v === 'string' && v && v !== 'null'
+    try { if (ok(window.origin)) return window.origin } catch (e) {}
+    try { if (window.parent && window.parent !== window && ok(window.parent.location.origin)) return window.parent.location.origin } catch (e) {}
+    try { if (ok(window.location.origin)) return window.location.origin } catch (e) {}
+    return ''
+  }
+
+  function imageUrl(file) {
+    return pageOrigin() + config.prefix + '/' + encodeURIComponent(file)
   }
 
   function updatePreview() {
-    const base = String(config.domain || location.origin).replace(/\/+$/, '')
-    const label = config.domain ? '外部访问前缀：' : '本地访问前缀：'
-    $('urlPreview').textContent = label + base + config.prefix + '/'
+    $('urlPreview').textContent = '访问前缀：' + pageOrigin() + config.prefix + '/'
   }
 
   function applyConfig(data) {
     if (!data) return
     if (typeof data.prefix === 'string' && data.prefix) config.prefix = data.prefix
-    config.domain = typeof data.domain === 'string' ? data.domain : ''
     $('prefix').value = config.prefix
-    $('domain').value = config.domain
     updatePreview()
   }
 
@@ -148,7 +147,6 @@
       page = Number(data && data.page) || 1
       totalPages = Number(data && data.total_pages) || 0
       if (data && data.prefix) config.prefix = data.prefix
-      if (data && typeof data.domain === 'string') config.domain = data.domain
       render()
       updatePreview()
     } catch (e) {
@@ -206,7 +204,7 @@
       copyBtn.type = 'button'
       copyBtn.className = 'nb-btn nb-btn-small'
       copyBtn.textContent = '复制链接'
-      copyBtn.addEventListener('click', () => copyText(publicUrl(it.file)))
+      copyBtn.addEventListener('click', () => copyText(imageUrl(it.file)))
       const delBtn = document.createElement('button')
       delBtn.type = 'button'
       delBtn.className = 'nb-btn nb-btn-small nb-btn-danger'
@@ -420,22 +418,16 @@
 
   async function saveConfig() {
     const prefix = $('prefix').value.trim()
-    const domain = $('domain').value.trim()
     if (!prefix) {
       toast('请输入访问路径，例如 /img', true)
       $('prefix').focus()
       return
     }
-    if (domain && !/^https?:\/\//i.test(domain)) {
-      toast('外部域名需以 http:// 或 https:// 开头', true)
-      $('domain').focus()
-      return
-    }
     $('saveConfig').disabled = true
     try {
-      const data = await api({ type: 'img_config_save', data: { prefix, domain } }, { noRetry: true })
+      const data = await api({ type: 'img_config_save', data: { prefix } }, { noRetry: true })
       applyConfig(data)
-      toast('访问地址已保存')
+      toast('访问路径已保存')
       await loadList(1)
     } catch (e) {
       toast('保存失败：' + (e && e.message ? e.message : e), true)
