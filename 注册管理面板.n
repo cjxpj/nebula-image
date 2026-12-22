@@ -1,17 +1,26 @@
 
-// 取配置：返回当前访问路径（面板 img_config_get）。
+// 取配置：返回访问路径与站点公开 / 公开上传开关（面板 img_config_get）。
 [函数]取配置
 配:$图床配置读$
 前缀:$图床规范前缀 %配.prefix%$
 如果:%前缀%==
     前缀:/img
 如果尾
-@{
+果:@{
     status::ok
     prefix::%前缀%
+    site_public:false
+    public_upload:false
 }
+如果:%配.site_public%==true
+    果.site_public:true
+如果尾
+如果:%配.public_upload%==true
+    果.public_upload:true
+如果尾
+%@果%
 
-// 保存配置：校验访问路径，落盘并即时注册新路由（面板 img_config_save）。
+// 保存配置：校验访问路径与站点开关，落盘并即时注册新路由（面板 img_config_save）。
 [函数]保存配置
 数:%接口数据%
 新前:$去除左右 %数.prefix%$
@@ -19,18 +28,36 @@
 如果:%规%==
     返回 $图床错误 "访问路径无效，需以 / 开头且只包含字母、数字、下划线和连字符（例如 /img）"$
 如果尾
-_:$图床写配置 %规%$
+站开:$图床真值 %数.site_public%$
+传开:$图床真值 %数.public_upload%$
+如果:%站开%!=true
+    传开:false
+如果尾
+_:$图床写配置 %规% %站开% %传开%$
 _:$临时写 图床前缀 %规%$
 服:%图床服务器%
 如果:%服%!=
     _:$服.注册路由 GET %规%/* %函数@图片%$
+    _:$服.注册路由 GET %规% %函数@站点首页%$
+    _:$服.注册路由 GET %规%/ %函数@站点首页%$
+    _:$服.注册路由 GET %规%/api/list %函数@站点列表接口%$
+    _:$服.注册路由 POST %规%/api/upload %函数@站点上传接口%$
 如果尾
-@{
+果:@{
     status::ok
     prefix::%规%
+    site_public:false
+    public_upload:false
 }
+如果:%站开%==true
+    果.site_public:true
+如果尾
+如果:%传开%==true
+    果.public_upload:true
+如果尾
+%@果%
 
-// 取图片列表：按关键词与分页参数查询图库（面板 img_list）。
+// 取图片列表：按关键词、日期、大小与分页参数查询图库（面板 img_list）。
 [函数]取图片列表
 $图库列表 %接口数据%$
 

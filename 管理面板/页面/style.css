@@ -10,6 +10,9 @@ html,body{height:100%;margin:0;padding:0;background:transparent}
 .config-grid{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
 .config-field{flex:1;min-width:180px;margin:0}
 .config-field input{width:100%}
+.config-switches{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:6px;font-size:13px;color:var(--nb-fg-regular)}
+.config-switches .nb-check{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.config-switches input:disabled{opacity:.45;cursor:not-allowed}
 .config-save{flex:none}
 .config-hint{margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Menlo','Monaco','Consolas','Courier New',monospace;font-size:11.5px}
 .upload-bar{flex:none;padding:8px 12px;background:var(--nb-bg-overlay);border:1px solid var(--nb-border);border-radius:10px}

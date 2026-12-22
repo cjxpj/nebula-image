@@ -22,7 +22,11 @@
         <label for="prefix">访问路径</label>
         <input id="prefix" type="text" placeholder="/img" autocomplete="off">
       </div>
-      <button id="saveConfig" class="nb-btn nb-btn-primary config-save" type="button">保存访问路径</button>
+      <div class="config-switches">
+        <label class="nb-check"><input id="sitePublic" type="checkbox"> 网站公开</label>
+        <label class="nb-check"><input id="publicUpload" type="checkbox"> 允许公开上传</label>
+      </div>
+      <button id="saveConfig" class="nb-btn nb-btn-primary config-save" type="button">保存配置</button>
     </div>
     <div class="config-hint nb-hint" id="urlPreview"></div>
   </div>
@@ -69,7 +73,7 @@
   const MAX_SIZE = 64 * 1024 * 1024
   const EXT_RE = /\.(png|jpe?g|gif|webp|bmp|ico|avif)$/i
 
-  let config = { prefix: '/img' }
+  let config = { prefix: '/img', site_public: false, public_upload: false }
   let items = []
   let total = 0
   let page = 1
@@ -113,14 +117,31 @@
     return pageOrigin() + config.prefix + '/' + encodeURIComponent(file)
   }
 
+  function toBool(v) {
+    return v === true || v === 'true' || v === 1 || v === '1'
+  }
+
+  function syncSwitchState() {
+    const siteOn = $('sitePublic').checked
+    if (!siteOn) $('publicUpload').checked = false
+    $('publicUpload').disabled = !siteOn
+  }
+
   function updatePreview() {
-    $('urlPreview').textContent = '访问前缀：' + pageOrigin() + config.prefix + '/'
+    const home = pageOrigin() + config.prefix + '/'
+    const state = config.site_public ? (config.public_upload ? '网站公开 · 允许公开上传' : '网站公开') : '仅管理员可用'
+    $('urlPreview').textContent = '首页地址：' + home + '（' + state + '）'
   }
 
   function applyConfig(data) {
     if (!data) return
     if (typeof data.prefix === 'string' && data.prefix) config.prefix = data.prefix
+    config.site_public = toBool(data.site_public)
+    config.public_upload = toBool(data.public_upload)
     $('prefix').value = config.prefix
+    $('sitePublic').checked = config.site_public
+    $('publicUpload').checked = config.public_upload
+    syncSwitchState()
     updatePreview()
   }
 
@@ -423,11 +444,13 @@
       $('prefix').focus()
       return
     }
+    const site_public = $('sitePublic').checked
+    const public_upload = site_public && $('publicUpload').checked
     $('saveConfig').disabled = true
     try {
-      const data = await api({ type: 'img_config_save', data: { prefix } }, { noRetry: true })
+      const data = await api({ type: 'img_config_save', data: { prefix, site_public, public_upload } }, { noRetry: true })
       applyConfig(data)
-      toast('访问路径已保存')
+      toast('配置已保存')
       await loadList(1)
     } catch (e) {
       toast('保存失败：' + (e && e.message ? e.message : e), true)
@@ -448,6 +471,16 @@
     if (!uploading) loadList()
   })
   $('saveConfig').addEventListener('click', saveConfig)
+  $('sitePublic').addEventListener('change', () => {
+    syncSwitchState()
+    config.site_public = $('sitePublic').checked
+    config.public_upload = $('publicUpload').checked
+    updatePreview()
+  })
+  $('publicUpload').addEventListener('change', () => {
+    config.public_upload = $('publicUpload').checked && $('sitePublic').checked
+    updatePreview()
+  })
   $('pageSize').addEventListener('change', () => {
     pageSize = Number($('pageSize').value) || 24
     if (!loading) loadList(1)

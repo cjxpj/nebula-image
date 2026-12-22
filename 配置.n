@@ -6,7 +6,17 @@
     error::%文本%
 }
 
-// 读取配置：返回 {prefix}，文件缺失或损坏时使用默认前缀 /img。
+// 真值解析：把布尔、文本或数字开关统一判定为布尔值。
+[函数]图床真值 值
+原:$去除左右 %值%$
+低:$小写字母 %原%$
+如果:%低%==true||%低%==1||%低%==on||%低%==yes
+    true
+    返回
+如果尾
+false
+
+// 读取配置：返回访问路径与站点开关，文件缺失或损坏时使用默认值。
 [函数]图床配置读
 文:
 有:$存在文件 database/图床/配置.json$
@@ -14,15 +24,35 @@
     文:$读文件 database/图床/配置.json$
 如果尾
 净:$去除左右 %文%$
+前缀:/img
+站开,传开:false
 如:$JSON判断 %净%$
-如果:%如%!=true
-    返回 @{
-        prefix::/img
-    }
+如果:%如%==true
+    前:$图床规范前缀 %净.prefix%$
+    如果:%前%!=
+        前缀:%前%
+    如果尾
+    站:$图床真值 %净.site_public%$
+    如果:%站%==true
+        站开:true
+    如果尾
+    传:$图床真值 %净.public_upload%$
+    如果:%站开%==true&&%传%==true
+        传开:true
+    如果尾
 如果尾
-@{
-    prefix::%净.prefix%
+果:@{
+    prefix::%前缀%
+    site_public:false
+    public_upload:false
 }
+如果:%站开%==true
+    果.site_public:true
+如果尾
+如果:%传开%==true
+    果.public_upload:true
+如果尾
+$JSON美化 %果% ""$
 
 // 规范访问前缀：补齐前导斜杠、去掉末尾斜杠并校验字符，非法返回空串。
 [函数]图床规范前缀 文本
@@ -53,13 +83,24 @@
 匹配:%首低%
     如果是:nebula|healthz|readyz|metrics
         返回
-结束
+    结束
 %原%
 
-// 保存配置：把访问路径写入配置文件。
-[函数]图床写配置 前缀
+// 保存配置：把访问路径和站点开关写入配置文件，未公开站点时强制关闭公开上传。
+[函数]图床写配置 前缀 站开 传开
+$创建文件夹 database/图床$
+站真:$图床真值 %站开%$
+传真:$图床真值 %传开%$
 果:@{
     prefix::%前缀%
+    site_public:false
+    public_upload:false
 }
-$创建文件夹 database/图床$
-$写文件 database/图床/配置.json %果%$
+如果:%站真%==true
+    果.site_public:true
+如果尾
+如果:%站真%==true&&%传真%==true
+    果.public_upload:true
+如果尾
+文:$JSON美化 %果% ""$
+$写文件 database/图床/配置.json %文%$

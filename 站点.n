@@ -1,0 +1,148 @@
+
+// 响应 JSON：设置状态码与 JSON 响应头，返回序列化后的 JSON 文本。
+[函数]图床JSON 状态码 果
+$响应状态 %状态码%$
+$设置头部 Content-Type application/json;charset=UTF-8$
+$JSON美化 %果% ""$
+
+// 访问路径匹配：取当前配置的访问前缀并校验请求路径是否属于该功能，不匹配返回空串。
+[函数]图床站点前缀 路径 后缀
+配:$图床配置读$
+前:$图床规范前缀 %配.prefix%$
+如果:%前%==
+    前:/img
+如果尾
+期:%前%%后缀%
+如果:%路径%!=%期%
+    返回
+如果尾
+%前%
+
+// 站点首页：网站公开时返回图床站点页面，否则返回 404。
+[函数]站点首页 路径
+配:$图床配置读$
+如果:%配.site_public%!=true
+    $响应状态 404$
+    $设置头部 Content-Type text/plain;charset=UTF-8$
+    返回 未找到页面
+如果尾
+前:$图床规范前缀 %配.prefix%$
+如果:%前%==
+    前:/img
+如果尾
+如果:%路径%!=%前%&&%路径%!=%前%/
+    $响应状态 404$
+    $设置头部 Content-Type text/plain;charset=UTF-8$
+    返回 未找到页面
+如果尾
+页:$读文件 %程序目录%/pkg/图床/资源/站点.html$
+$设置头部 Content-Type text/html;charset=UTF-8$
+$设置头部 Cache-Control no-cache$
+%页%
+
+// 站点列表接口：按日期、大小与关键词筛选图库，返回分页 JSON。
+[函数]站点列表接口 路径
+配:$图床配置读$
+如果:%配.site_public%!=true
+    $响应状态 404$
+    $设置头部 Content-Type application/json;charset=UTF-8$
+    返回 {"status":"error","error":"图床站点未公开"}
+如果尾
+前:$图床规范前缀 %配.prefix%$
+如果:%前%==
+    前:/img
+如果尾
+期:%前%/api/list
+如果:%路径%!=%期%
+    $响应状态 404$
+    $设置头部 Content-Type application/json;charset=UTF-8$
+    返回 {"status":"error","error":"接口不存在"}
+如果尾
+页:$get page 1$
+页大:$get page_size 60$
+关:$get keyword$
+起:$get start_date$
+止:$get end_date$
+小:$get min_size$
+大:$get max_size$
+数:@{
+    page::%页%
+    page_size::%页大%
+    keyword::%关%
+    start_date::%起%
+    end_date::%止%
+    min_size::%小%
+    max_size::%大%
+}
+果:$图库列表 %数%$
+果.public_upload:false
+如果:%配.public_upload%==true
+    果.public_upload:true
+如果尾
+$设置头部 Content-Type application/json;charset=UTF-8$
+$JSON美化 %果% ""$"
+
+// 站点上传接口：网站公开且允许公开上传时接收 multipart 图片，保存并登记图库。
+[函数]站点上传接口 路径
+配:$图床配置读$
+如果:%配.site_public%!=true
+    $响应状态 404$
+    $设置头部 Content-Type application/json;charset=UTF-8$
+    返回 {"status":"error","error":"图床站点未公开"}
+如果尾
+前:$图床规范前缀 %配.prefix%$
+如果:%前%==
+    前:/img
+如果尾
+期:%前%/api/upload
+如果:%路径%!=%期%
+    $响应状态 404$
+    $设置头部 Content-Type application/json;charset=UTF-8$
+    返回 {"status":"error","error":"接口不存在"}
+如果尾
+如果:%配.public_upload%!=true
+    $响应状态 403$
+    $设置头部 Content-Type application/json;charset=UTF-8$
+    返回 {"status":"error","error":"未开启公开上传"}
+如果尾
+文:$获取上传文件 file 0$
+原名:%文.文件名%
+如果:%原名%==
+    错:$图床错误 "缺少上传文件"$
+    返回 $图床JSON 400 %错%$
+如果尾
+名叫:$图床上传名 %原名%$
+后:$文件后缀 %名叫%$
+合:$图床后缀合法 %后%$
+如果:%合%!=true
+    错:$图床错误 "仅支持 png / jpg / jpeg / gif / webp / bmp / ico / avif 图片"$
+    返回 $图床JSON 400 %错%$
+如果尾
+字节:$获取上传字节 file 0$
+长:$字节长度 %字节%$
+如果:%长%<=0
+    错:$图床错误 "图片内容为空"$
+    返回 $图床JSON 400 %错%$
+如果尾
+如果:%长%>67108864
+    错:$图床错误 "单张图片不能超过 64MB"$
+    返回 $图床JSON 400 %错%$
+如果尾
+时:%毫秒时间戳%
+码:$随机大小字母数字 8$
+识:img_%时%_%码%
+存名:%识%%后%
+$创建文件夹 database/图床/文件$
+目标:database/图床/文件/%存名%
+_:$!写文件 %目标% %字节%$
+如果:%报错%!=
+    错:$图床错误 "图片保存失败：%报错.信息%"$
+    返回 $图床JSON 500 %错%$
+如果尾
+记:$图床登记 %识% %存名% %名叫% %长%$
+状:%记.status%
+如果:%状%!=ok
+    $删除文件 %目标%$
+    返回 $图床JSON 500 %记%$
+如果尾
+$图床JSON 200 %记%$
