@@ -11,10 +11,7 @@
 html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}
 a{color:var(--accent);text-decoration:none}
 [hidden]{display:none!important}
-.wrap{max-width:1280px;margin:0 auto;padding:22px 16px 48px}
-.header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.title{margin:0;font-size:24px;font-weight:700;letter-spacing:.5px}
-.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.wrap{width:100%;max-width:none;min-height:100vh;margin:0;padding:12px 14px 32px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
 .filters{display:grid;grid-template-columns:minmax(150px,1.4fr) repeat(5,minmax(110px,1fr)) auto;gap:8px;align-items:end}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -49,12 +46,6 @@ input:focus{border-color:var(--accent)}
 </head>
 <body>
 <div class="wrap">
-  <div class="header">
-    <div>
-      <h1 class="title">图床</h1>
-      <div class="sub" id="subtitle">正在加载图片…</div>
-    </div>
-  </div>
   <div class="panel">
     <div class="filters">
       <div class="field search-field">
@@ -209,7 +200,6 @@ input:focus{border-color:var(--accent)}
     $('pageInfo').textContent = total > 0 && totalPages > 1 ? ('第 ' + page + ' / ' + totalPages + ' 页') : ''
     $('moreBox').hidden = page >= totalPages
     $('empty').hidden = total > 0
-    $('subtitle').textContent = uploadEnabled ? '公开图床 · 可浏览全部图片并上传' : '公开图床 · 可浏览全部图片'
   }
 
   async function loadPage(targetPage, append) {

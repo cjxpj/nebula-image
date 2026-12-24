@@ -24,7 +24,7 @@ $JSON美化 %果% ""$
 如果:%配.site_public%!=true
     $响应状态 404$
     $设置头部 Content-Type text/plain;charset=UTF-8$
-    返回 未找到页面
+    返回 图床站点未开启网站公开，请在管理面板「设置 → 图床」中开启并保存
 如果尾
 前:$图床规范前缀 %配.prefix%$
 如果:%前%==
@@ -80,7 +80,7 @@ $设置头部 Cache-Control no-cache$
     果.public_upload:true
 如果尾
 $设置头部 Content-Type application/json;charset=UTF-8$
-$JSON美化 %果% ""$"
+$JSON美化 %果% ""$
 
 // 站点上传接口：网站公开且允许公开上传时接收 multipart 图片，保存并登记图库。
 [函数]站点上传接口 路径

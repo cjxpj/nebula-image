@@ -20,7 +20,7 @@ $断言 相等 %果2% 7$
 $设置工作目录 %目%$
 缺:$图床配置读$
 $断言 相等 %缺.prefix% "/img"$
-$断言 相等 %缺.site_public% false$
+$断言 相等 %缺.site_public% true$
 $断言 相等 %缺.public_upload% false$
 $图床写配置 "/pic" true true$
 配:$图床配置读$

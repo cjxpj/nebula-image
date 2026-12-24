@@ -73,7 +73,7 @@
   const MAX_SIZE = 64 * 1024 * 1024
   const EXT_RE = /\.(png|jpe?g|gif|webp|bmp|ico|avif)$/i
 
-  let config = { prefix: '/img', site_public: false, public_upload: false }
+  let config = { prefix: '/img', site_public: true, public_upload: false }
   let items = []
   let total = 0
   let page = 1
@@ -476,10 +476,12 @@
     config.site_public = $('sitePublic').checked
     config.public_upload = $('publicUpload').checked
     updatePreview()
+    if (!$('saveConfig').disabled) saveConfig()
   })
   $('publicUpload').addEventListener('change', () => {
     config.public_upload = $('publicUpload').checked && $('sitePublic').checked
     updatePreview()
+    if (!$('saveConfig').disabled) saveConfig()
   })
   $('pageSize').addEventListener('change', () => {
     pageSize = Number($('pageSize').value) || 24
