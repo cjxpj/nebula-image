@@ -1,8 +1,11 @@
+.JSON类型:application/json;charset=UTF-8
+.纯文本类型:text/plain;charset=UTF-8
+.HTML类型:text/html;charset=UTF-8
 
 // 响应 JSON：设置状态码与 JSON 响应头，返回序列化后的 JSON 文本。
-[函数]图床JSON 状态码=整数 果=映射
+[函数]图床JSON 状态码=整数 果=JSON
 $响应状态 %状态码%$
-$设置头部 Content-Type application/json;charset=UTF-8$
+$设置头部 Content-Type %JSON类型%$
 $JSON美化 %果% ""$
 
 // 访问路径匹配：取当前配置的访问前缀并校验请求路径是否属于该功能，不匹配返回空串。
@@ -23,7 +26,7 @@ $JSON美化 %果% ""$
 配:$图床配置读$
 如果:%配.site_public%!=true
     $响应状态 404$
-    $设置头部 Content-Type text/plain;charset=UTF-8$
+    $设置头部 Content-Type %纯文本类型%$
     返回 图床站点未开启网站公开，请在管理面板「设置 → 图床」中开启并保存
 如果尾
 前:$图床规范前缀 %配.prefix%$
@@ -32,11 +35,11 @@ $JSON美化 %果% ""$
 如果尾
 如果:%路径%!=%前%&&%路径%!=%前%/
     $响应状态 404$
-    $设置头部 Content-Type text/plain;charset=UTF-8$
+    $设置头部 Content-Type %纯文本类型%$
     返回 未找到页面
 如果尾
 页:$读文件 %程序目录%/pkg/图床/资源/站点.html$
-$设置头部 Content-Type text/html;charset=UTF-8$
+$设置头部 Content-Type %HTML类型%$
 $设置头部 Cache-Control no-cache$
 %页%
 
@@ -45,7 +48,7 @@ $设置头部 Cache-Control no-cache$
 配:$图床配置读$
 如果:%配.site_public%!=true
     $响应状态 404$
-    $设置头部 Content-Type application/json;charset=UTF-8$
+    $设置头部 Content-Type %JSON类型%$
     返回 {"status":"error","error":"图床站点未公开"}
 如果尾
 前:$图床规范前缀 %配.prefix%$
@@ -55,7 +58,7 @@ $设置头部 Cache-Control no-cache$
 期:%前%/api/list
 如果:%路径%!=%期%
     $响应状态 404$
-    $设置头部 Content-Type application/json;charset=UTF-8$
+    $设置头部 Content-Type %JSON类型%$
     返回 {"status":"error","error":"接口不存在"}
 如果尾
 页:$get page 1$
@@ -79,7 +82,7 @@ $设置头部 Cache-Control no-cache$
 如果:%配.public_upload%==true
     果.public_upload:true
 如果尾
-$设置头部 Content-Type application/json;charset=UTF-8$
+$设置头部 Content-Type %JSON类型%$
 $JSON美化 %果% ""$
 
 // 站点上传接口：网站公开且允许公开上传时接收 multipart 图片，保存并登记图库。
@@ -87,7 +90,7 @@ $JSON美化 %果% ""$
 配:$图床配置读$
 如果:%配.site_public%!=true
     $响应状态 404$
-    $设置头部 Content-Type application/json;charset=UTF-8$
+    $设置头部 Content-Type %JSON类型%$
     返回 {"status":"error","error":"图床站点未公开"}
 如果尾
 前:$图床规范前缀 %配.prefix%$
@@ -97,12 +100,12 @@ $JSON美化 %果% ""$
 期:%前%/api/upload
 如果:%路径%!=%期%
     $响应状态 404$
-    $设置头部 Content-Type application/json;charset=UTF-8$
+    $设置头部 Content-Type %JSON类型%$
     返回 {"status":"error","error":"接口不存在"}
 如果尾
 如果:%配.public_upload%!=true
     $响应状态 403$
-    $设置头部 Content-Type application/json;charset=UTF-8$
+    $设置头部 Content-Type %JSON类型%$
     返回 {"status":"error","error":"未开启公开上传"}
 如果尾
 文:$获取上传文件 file 0$

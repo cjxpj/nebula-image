@@ -20,7 +20,7 @@ $创建文件夹 database/图床/上传$
     如果是:.png|.jpg|.jpeg|.gif|.webp|.bmp|.ico|.avif
         true
         返回
-结束
+结尾
 false
 
 // 文件名安全：只接受单层安全字符组成的图片文件名，且后缀在白名单内。
